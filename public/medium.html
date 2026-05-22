@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Medium Publishing Backlog v4</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e4e4e7;
+    --text: #18181b;
+    --muted: #71717a;
+    --accent: #2563eb;
+    --done: #16a34a;
+    --header-bg: #f4f4f5;
+    --warn-bg: #fef3c7;
+    --warn-border: #f59e0b;
+    --today-bg: #eff6ff;
+    --today-border: #2563eb;
+    --linkedin: #0a66c2;
+    --linkedin-bg: #eff6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+  .container { max-width: 1700px; margin: 0 auto; }
+  h1 { font-size: 28px; margin: 0 0 8px; font-weight: 700; }
+  h2 { font-size: 20px; margin: 40px 0 16px; font-weight: 600; }
+  .meta {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .meta strong { color: var(--text); }
+  .progress {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+  .progress-item .label { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+  .progress-item .label strong { color: var(--text); font-size: 13px; }
+  .progress-bar {
+    background: var(--header-bg);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: var(--done);
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .progress-bar-fill.linkedin { background: var(--linkedin); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    background: var(--header-bg);
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover { background: #fafafa; }
+  tr.done { background: #f0fdf4; }
+  tr.done:hover { background: #dcfce7; }
+  tr.done td.title { text-decoration: line-through; color: var(--muted); }
+  tr.today {
+    background: var(--today-bg);
+    box-shadow: inset 4px 0 0 var(--today-border);
+  }
+  tr.today:hover { background: #dbeafe; }
+  tr.linkedin-sync td.sched-date {
+    background: var(--linkedin-bg);
+    border-left: 3px solid var(--linkedin);
+    padding-left: 9px;
+  }
+  td.idx { color: var(--muted); font-variant-numeric: tabular-nums; width: 40px; }
+  td.sched-date { font-variant-numeric: tabular-nums; white-space: nowrap; width: 110px; font-size: 12px; }
+  td.day { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; width: 50px; }
+  td.orig-date { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); width: 100px; font-size: 11px; }
+  td.slug { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; color: var(--muted); }
+  td.title { font-weight: 500; min-width: 220px; }
+  td.check { text-align: center; width: 60px; }
+  td.check input { width: 18px; height: 18px; cursor: pointer; }
+  .lang-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .lang-tr { background: #fef3c7; color: #92400e; }
+  .lang-en { background: #dbeafe; color: #1e40af; }
+  .li-badge {
+    display: inline-block;
+    background: var(--linkedin);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    letter-spacing: 0.04em;
+  }
+  .today-badge {
+    display: inline-block;
+    background: var(--today-border);
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    margin-left: 4px;
+    letter-spacing: 0.04em;
+  }
+  .empty { color: var(--muted); font-style: italic; }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  button {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text);
+  }
+  button:hover { background: var(--header-bg); }
+  button.primary { background: var(--accent); color: white; border-color: var(--accent); }
+  button.primary:hover { background: #1d4ed8; }
+  .col-tr { background: rgba(254, 243, 199, 0.25); }
+  .col-en { background: rgba(219, 234, 254, 0.25); }
+  .col-li { background: rgba(10, 102, 194, 0.06); }
+  .migrate-banner {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .migrate-banner strong { color: #78350f; }
+  .calendar-summary {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    font-size: 12px;
+  }
+  .calendar-summary table { font-size: 12px; border: none; background: transparent; }
+  .calendar-summary th { background: transparent; padding: 4px 8px; }
+  .calendar-summary td { padding: 4px 8px; border: none; }
+  .title-link { color: inherit; text-decoration: none; }
+  .title-link:hover { text-decoration: underline; }
+  .copy-btn {
+    opacity: 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 4px;
+    margin-left: 4px;
+    transition: opacity 0.15s, color 0.15s;
+    vertical-align: baseline;
+    color: var(--muted);
+  }
+  tr:hover .copy-btn { opacity: 0.55; }
+  .copy-btn:hover { opacity: 1; color: var(--accent); }
+  .copy-btn.copied {
+    opacity: 1;
+    color: var(--done);
+  }
+  .copy-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--done);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: transform 0.2s, opacity 0.2s;
+    pointer-events: none;
+    z-index: 100;
+  }
+  .copy-toast.show { transform: translateY(0); opacity: 1; }
+  /* Assets panel */
+  .assets-overlay { position: fixed; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.3); z-index:49; opacity:0; pointer-events:none; transition: opacity 0.2s; }
+  .assets-overlay.open { opacity:1; pointer-events:auto; }
+  .assets-panel { position:fixed; top:0; right:0; width:540px; max-width:95vw; height:100vh; background:var(--card); border-left:1px solid var(--border); box-shadow:-8px 0 24px rgba(0,0,0,0.08); overflow-y:auto; transform:translateX(100%); transition:transform 0.25s; z-index:50; padding:20px 24px; }
+  .assets-panel.open { transform:translateX(0); }
+  .assets-header { display:flex; justify-content:space-between; align-items:flex-start; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:16px; position:sticky; top:-20px; background:var(--card); margin-top:-20px; padding-top:20px; z-index:1; }
+  .assets-header h3 { margin:0 0 4px; font-size:15px; font-weight:600; line-height:1.3; }
+  .assets-header .meta-line { font-size:12px; color:var(--muted); }
+  .assets-close { background:transparent; border:0; font-size:24px; cursor:pointer; color:var(--muted); padding:0 6px; line-height:1; }
+  .assets-close:hover { color:var(--text); }
+  .asset-section h4 { font-size:12px; margin:18px 0 10px; padding:6px 10px; background:var(--header-bg); border-radius:4px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; color:var(--muted); }
+  .asset-block { margin-bottom:14px; }
+  .asset-label-row { display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:0.03em; margin-bottom:4px; }
+  .asset-block textarea, .asset-block .asset-input { width:100%; font-size:12px; font-family:inherit; padding:8px 10px; border:1px solid var(--border); border-radius:4px; background:var(--bg); resize:vertical; min-height:50px; box-sizing:border-box; line-height:1.4; color:var(--text); }
+  .asset-block .asset-input { min-height:32px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11px; word-break:break-all; }
+  .asset-block textarea:focus, .asset-block .asset-input:focus { outline:none; border-color:var(--accent); background:white; }
+  .asset-copy { font-size:11px; padding:3px 8px; border:1px solid var(--border); background:var(--header-bg); color:var(--text); border-radius:3px; cursor:pointer; font-weight:500; }
+  .asset-copy:hover { background:var(--accent); color:white; border-color:var(--accent); }
+  .asset-copy.copied { background:var(--done); color:white; border-color:var(--done); }
+  .asset-reset { font-size:10px; padding:2px 6px; border:1px dashed var(--border); background:transparent; color:var(--muted); border-radius:3px; cursor:pointer; margin-left:4px; }
+  .asset-reset:hover { color:var(--text); border-color:var(--muted); }
+  .assets-trigger { font-size:13px; cursor:pointer; opacity:0; background:transparent; border:0; padding:0 4px; transition:opacity 0.15s, transform 0.15s; }
+  tr:hover .assets-trigger { opacity:0.55; }
+  .assets-trigger:hover { opacity:1; transform:scale(1.15); }
+  .idx-cell { display:flex; align-items:center; gap:2px; }
+  /* Tag chips */
+  .tag-chips-wrapper { margin-top: 8px; }
+  .tag-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--header-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 4px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+    color: var(--text);
+  }
+  .tag-chip:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .tag-chip.copied { background: var(--done); color: white; border-color: var(--done); }
+  .tag-chip::after { content: '⧉'; font-size: 10px; opacity: 0.5; }
+  .tag-chip:hover::after { opacity: 1; }
+  .tag-chip.copied::after { content: '✓'; opacity: 1; }
+  .tag-chips-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 6px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+<div id="copy-toast" class="copy-toast">Copied!</div>
+<div id="assets-overlay" class="assets-overlay" onclick="closeAssets()"></div>
+<aside id="assets-panel" class="assets-panel" aria-hidden="true">
+  <div class="assets-header">
+    <div>
+      <h3 id="assets-title">Article Title</h3>
+      <div class="meta-line" id="assets-meta">Date · Schedule</div>
+    </div>
+    <button class="assets-close" onclick="closeAssets()" aria-label="Close">×</button>
+  </div>
+  <div id="assets-content"></div>
+</aside>
+
+<div id="migrate-banner" class="migrate-banner" style="display:none;">
+  <div>
+    <strong>Old v3 state detected.</strong>
+    <span id="migrate-count"></span>
+    v3 progress'i v4'e taşı (TR/EN keys değişmedi, LinkedIn tracking eklendi).
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="primary" onclick="migrateV3()">Migrate</button>
+    <button onclick="discardV3()">Discard</button>
+  </div>
+</div>
+
+<h1>Medium Publishing Backlog v4 — Daily Schedule + LinkedIn Sync</h1>
+
+<div class="meta">
+  <div><strong>Generated:</strong> 2026-05-11 · <strong>Updated:</strong> 2026-05-21 (bayram shift)</div>
+  <div><strong>Total pairs:</strong> 44</div>
+  <div><strong>Medium range:</strong> May 11 → Jun 20, 2026 (41 gün, günlük)</div>
+  <div><strong>LinkedIn:</strong> 12 posts · May 11 → Jun 25 · skip 25-29 May (bayram)</div>
+</div>
+
+<div class="progress">
+  <div class="progress-item">
+    <div class="label"><span>TR Medium</span><strong id="tr-text">0 / 44</strong></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="tr-fill" style="width: 0%"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="label"><span>EN Medium</span><strong id="en-text">0 / 44</strong></div>
+    <div class="progress-bar"><div class="progress-bar-fill" id="en-fill" style="width: 0%"></div></div>
+  </div>
+  <div class="progress-item">
+    <div class="label"><span>LinkedIn</span><strong id="li-text">0 / 12 (planned)</strong></div>
+    <div class="progress-bar"><div class="progress-bar-fill linkedin" id="li-fill" style="width: 0%"></div></div>
+  </div>
+</div>
+
+<div class="calendar-summary">
+  <strong>LinkedIn arc (7 hafta — bayram tatili nedeniyle 25-29 May off, sonraki arc 1 hafta shifted):</strong>
+  <table>
+    <tr><th>Week</th><th>Mon (Senior)</th><th>Thu (Junior/Tactical)</th></tr>
+    <tr><td>W1 (May 11/14)</td><td>Problem tanımı ✅</td><td>Dikkat çeken başlıklar ✅</td></tr>
+    <tr><td>W2 (May 18/21)</td><td>Basit/taranabilir yapı ✅</td><td>Önce/sonra rewrite ← bugün</td></tr>
+    <tr><td><strong>W3 (May 25/28)</strong></td><td colspan="2" style="text-align:center;background:#fef3c7;color:#92400e;font-weight:600;border-radius:4px;">🌙 BAYRAM TATİLİ — LinkedIn off · Medium günlük devam</td></tr>
+    <tr><td>W4 (Jun 1/4)</td><td>AI yazabilir mi <span style="font-size:10px;color:var(--muted);">(orig 25 May)</span></td><td>AI kokusu <span style="font-size:10px;color:var(--muted);">(orig 28 May)</span></td></tr>
+    <tr><td>W5 (Jun 8/11)</td><td>Mülakata hazırlama <span style="font-size:10px;color:var(--muted);">(orig Jun 1)</span></td><td>Takıldığında <span style="font-size:10px;color:var(--muted);">(orig Jun 4)</span></td></tr>
+    <tr><td>W6 (Jun 15/18)</td><td>UX vs UI <span style="font-size:10px;color:var(--muted);">(orig Jun 8)</span></td><td>Persona <span style="font-size:10px;color:var(--muted);">(orig Jun 11)</span></td></tr>
+    <tr><td>W7 (Jun 22/25)</td><td>Wireframe <span style="font-size:10px;color:var(--muted);">(orig Jun 15)</span></td><td>Information Architecture <span style="font-size:10px;color:var(--muted);">(orig Jun 18)</span></td></tr>
+  </table>
+  <p style="font-size:11px;color:var(--muted);margin-top:10px;margin-bottom:0;font-style:italic;line-height:1.5;">
+    <strong>Decoupling notu:</strong> Jun 1'den itibaren LinkedIn topic'leri Medium yayın günleriyle bire-bir senkron değil (1 hafta shifted). Aşağıdaki PAIRS tablosundaki LinkedIn checkbox'ları o günün PAIRS satırının Medium slug'ıyla işaretlenir, ancak LinkedIn'de o gün <em>paylaşılan içerik</em> bu üst tabloya göredir. Wireframe (Jun 22 Mon) ve IA (Jun 25 Thu) LinkedIn günleri PAIRS dışındadır — sadece bu tabloda track edilir.
+  </p>
+</div>
+
+<div class="controls">
+  <button onclick="resetAll()">Reset all checkboxes</button>
+  <button onclick="exportState()">Export state</button>
+  <button class="primary" onclick="exportRedirectsJson('tr')" title="portfolyomentor.com blog repo için tüm 47 makalenin short URL → UTM redirect mapping'i">📦 Export redirects.json (TR)</button>
+  <button class="primary" onclick="exportRedirectsJson('en')" title="designcase.app blog repo için tüm 47 makalenin short URL → UTM redirect mapping'i">📦 Export redirects.json (EN)</button>
+</div>
+
+<h2>Pair Inventory — Schedule Order</h2>
+
+<table id="pairs">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Schedule</th>
+      <th>Day</th>
+      <th>Orig Date</th>
+      <th class="col-tr"><span class="lang-tag lang-tr">TR</span>Title</th>
+      <th class="col-en"><span class="lang-tag lang-en">EN</span>Title</th>
+      <th class="col-tr">TR Medium</th>
+      <th class="col-en">EN Medium</th>
+      <th class="col-li">LinkedIn</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h2>Already published (before v4 schedule)</h2>
+<table id="published">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Orig Date</th>
+      <th class="col-tr">TR Title</th>
+      <th class="col-en">EN Title</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<h2>Skipped (templates, welcome, drafts)</h2>
+<table>
+  <thead><tr><th>Repo</th><th>Slug</th><th>Reason</th></tr></thead>
+  <tbody>
+    <tr><td><span class="lang-tag lang-tr">TR</span></td><td class="slug">_template.mdx</td><td>Template file</td></tr>
+    <tr><td><span class="lang-tag lang-tr">TR</span></td><td class="slug">merhaba-portfolyo-mentor</td><td>Welcome/intro post</td></tr>
+    <tr><td><span class="lang-tag lang-tr">TR</span></td><td class="slug">2026-ux-case-study-nasil-yazilir</td><td>draft: true</td></tr>
+    <tr><td><span class="lang-tag lang-en">EN</span></td><td class="slug">_template.mdx</td><td>Template file</td></tr>
+    <tr><td><span class="lang-tag lang-en">EN</span></td><td class="slug">hello-designcase</td><td>Welcome/intro post</td></tr>
+    <tr><td><span class="lang-tag lang-en">EN</span></td><td class="slug">how-to-write-a-ux-case-study-2026</td><td>draft: true</td></tr>
+  </tbody>
+</table>
+
+</div>
+
+<script>
+// Format: [origDate, trSlug, trTitle, enSlug, enTitle, schedDate, isLinkedIn]
+// Sorted by schedDate ascending.
+const PAIRS = [
+  ["2025-02-25","ux-case-study-problem-tanimi-nasil-yazilir","UX Case Study'de Problem Tanımı Nasıl Yazılır?","problem-statement-ux-case-study","How to Write the Problem Statement in a UX Case Study","2026-05-11",true],
+  ["2025-04-22","ux-case-study-hazirlik-skor-karti","UX Case Study Hazırlık Skor Kartı","case-study-readiness-scorecard","UX Case Study Readiness Scorecard","2026-05-12",false],
+  ["2026-02-05","ux-case-studyde-tasarim-kararlari-nasil-gerekcelendirilir","UX Case Study'de Tasarım Kararları Nasıl Gerekçelendirilir?","justify-design-decisions-ux-case-study","How to Justify Design Decisions in a UX Case Study","2026-05-13",false],
+  ["2026-04-07","dikkat-ceken-ux-case-study-basliklari","Dikkat Çeken UX Case Study Başlıkları Nasıl Yazılır?","ux-case-study-titles-that-get-attention","How to Write UX Case Study Titles That Get Attention","2026-05-14",true],
+  ["2025-03-25","ux-case-studyde-trade-off-nasil-anlatilir","UX Case Study'de Trade-off Nasıl Anlatılır?","tradeoffs-ux-case-study","How to Articulate Trade-offs in a UX Case Study","2026-05-15",false],
+  ["2026-01-15","ux-case-studyde-tasarim-kararlari-nasil-aciklanir","UX Case Study'de Tasarım Kararlarını Nasıl Açıklarsın?","explain-design-decisions-ux-case-study","How to Explain Your Design Decisions in a UX Case Study","2026-05-16",false],
+  ["2026-02-19","arastirma-icgorulerini-okuru-sikmadan-sunmak","Araştırma İçgörülerini Okuru Sıkmadan Nasıl Sunarsın?","present-research-insights-ux-case-study","How to Present Research Insights Without Boring the Reader","2026-05-17",false],
+  ["2026-04-14","basit-ve-taranabilir-ux-case-study-yapisi","İşe Alım Ekiplerinin Hızla Tarayabileceği Basit UX Case Study Yapısı","ux-case-study-outline","A Simple UX Case Study Outline That Hiring Teams Can Skim","2026-05-18",true],
+  ["2026-02-12","metrik-yoksa-ux-case-study-nasil-yazilir","Metrik Yoksa UX Case Study Nasıl Yazılır?","ux-case-study-without-metrics","How to Write a UX Case Study When You Don't Have Metrics","2026-05-19",false],
+  ["2025-03-11","bootcamp-projesini-guclu-ux-case-studyye-cevirmek","Bootcamp Projesini Güçlü Bir UX Case Study'ye Çevirmek","bootcamp-project-into-strong-ux-case-study","How to Turn a Bootcamp Project Into a Strong UX Case Study","2026-05-20",false],
+  ["2025-04-08","once-sonra-ux-case-study-yeniden-yazim-ornekleri","Önce ve Sonra UX Case Study Yeniden Yazım Örnekleri","before-after-case-study-rewrite","Before and After UX Case Study Rewrite Examples","2026-05-21",true],
+  ["2026-01-22","daginik-tasarim-surecini-net-case-study-yapmak","Dağınık Bir Tasarım Sürecini Net UX Case Study'ye Nasıl Çevirirsin?","messy-design-process-clear-case-study","How to Turn a Messy Design Process Into a Clear UX Case Study","2026-05-22",false],
+  ["2026-04-16","guclu-isi-zayif-gosteren-yaygin-ux-case-study-hatalari","Güçlü İşi Zayıf Gösteren Yaygın UX Case Study Hataları","common-ux-case-study-mistakes","Common UX Case Study Mistakes That Make Strong Work Look Weak","2026-05-23",false],
+  ["2026-02-26","ekip-projesinde-kendi-katkini-gostermek","Ekip Projesinde Kendi Katkını Nasıl Gösterirsin?","show-contribution-team-project","How to Show Your Contribution in a Team Project","2026-05-24",false],
+  ["2025-05-20","ai-ux-case-study-yazabilir-mi","AI UX Case Study Yazabilir mi?","ai-write-ux-case-study","Can AI Write Your UX Case Study?","2026-05-25",false], // BAYRAM — LinkedIn off; topic Jun 1 Mon'a shifted (calendar-summary'ye bak)
+  ["2026-01-08","ux-portfolyon-en-onemli-urunundur","UX Portfolyon En Önemli Ürünündür","your-portfolio-is-your-most-important-product","Your UX Portfolio Is Your Most Important Product","2026-05-26",false],
+  ["2026-01-15","junior-designer-portfolyo-rehberi","Junior Designer için Portfolyo Rehberi: Sıfırdan Başlayanlar İçin","junior-designer-portfolio-guide","The Junior Designer's Portfolio Guide: Starting From Zero","2026-05-27",false],
+  ["2025-05-06","portfolyoda-ai-kokusu-olan-dili-fark-etmek","Portfolyoda AI Kokusu Olan Dili Nasıl Fark Edersiniz?","ai-sounding-portfolio-language","How to Spot AI-Sounding Language in Your Portfolio","2026-05-28",false], // BAYRAM — LinkedIn off; topic Jun 4 Thu'ya shifted (calendar-summary'ye bak)
+  ["2025-11-05","portfolyo-nedir-designer-rehberi","Portfolyo Nedir? Designer'lar için Tam Rehber","what-is-a-portfolio-designer-guide","What Is a Portfolio? A Complete Guide for Designers","2026-05-29",false],
+  ["2026-01-05","ux-portfolyo-ornekleri-ve-analizi","UX Portfolyo Örnekleri: Neyi Doğru Yapıyorlar","ux-portfolio-examples-what-they-do-right","UX Portfolio Examples: What They Do Right","2026-05-30",false],
+  ["2026-03-19","ux-portfolyonda-kac-case-study-olmali","UX Portfolyonda Kaç Case Study Olmalı?","how-many-ux-case-studies-portfolio","How Many UX Case Studies Should You Have in Your Portfolio?","2026-05-31",false],
+  ["2026-03-12","ux-case-studyni-tasarim-mulakatina-hazirlamak","UX Case Study'ni Tasarım Mülakatına Nasıl Hazırlarsın?","prepare-ux-case-study-design-interview","How to Prepare Your UX Case Study for a Design Interview","2026-06-01",true],
+  ["2026-03-05","junior-ve-senior-ux-portfolyolari-farklar","Junior ve Senior UX Portfolyoları: Yollar Nerede Ayrılıyor?","junior-vs-senior-ux-portfolio","Junior vs Senior UX Portfolios: What Actually Changes?","2026-06-02",false],
+  ["2026-04-02","tasarim-mulakati-icin-ux-portfolyo-sunumu","Tasarım Mülakatı İçin UX Portfolyo Sunumu Nasıl Hazırlanır?","portfolio-presentation-design-interview","How to Prepare a UX Portfolio Presentation for a Design Interview","2026-06-03",false],
+  ["2026-03-26","takildiginda-ux-case-study-yazmaya-baslamak","Takıldığında UX Case Study Yazmaya Nasıl Başlarsın?","start-ux-case-study-when-stuck","How to Start a UX Case Study When You Feel Stuck","2026-06-04",true],
+  ["2026-04-09","global-is-basvurulari-icin-ingilizce-ux-case-study","Global İş Başvuruları İçin İngilizce UX Case Study Nasıl Yazılır?","english-ux-case-study-global-applications","How to Write an English UX Case Study for Global Job Applications","2026-06-05",false],
+  ["2025-12-05","portfolyo-nasil-kullanilir","Portfolyo Nasıl Kullanılır? İş Başvurusundan Mülakata","how-to-use-your-portfolio-application-to-interview","How to Use Your Portfolio: From Application to Interview","2026-06-06",false],
+  ["2025-12-15","portfolyo-olustururken-dikkat-edilmesi-gerekenler","Portfolyo Oluştururken Dikkat Edilmesi Gereken 7 Şey","7-things-to-watch-when-building-portfolio","7 Things to Watch When Building Your Portfolio","2026-06-07",false],
+  ["2026-04-22","ux-ui-farki-portfolyoda-sadece-ekran-yetmez","UX ve UI Farkı: Portfolyoda Sadece Ekran Göstermek Neden Yetmez?","ux-vs-ui-final-screens-not-enough","UX vs UI: Why Final Screens Are Not Enough in a Portfolio","2026-06-08",true],
+  ["2026-04-17","ux-nedir-portfolyoda-nasil-gorunur","UX Nedir? Portfolyoda UX Düşüncesi Nasıl Görünür?","what-is-ux-in-portfolio","What Is UX, and How Does UX Thinking Show Up in a Portfolio?","2026-06-09",false],
+  ["2025-11-15","portfolyo-cesitleri-ve-turleri","Portfolyo Çeşitleri: UX, UI, Grafik, Endüstriyel ve Daha Fazlası","portfolio-types-ux-ui-graphic-industrial","Portfolio Types Explained: UX, UI, Graphic, Industrial and More","2026-06-10",false],
+  ["2026-04-25","persona-portfolyoda-gerekli-mi","Persona Portfolyoda Gerekli mi?","do-you-need-personas-in-ux-portfolio","Do You Need Personas in a UX Portfolio?","2026-06-11",true],
+  ["2026-04-21","nda-projelerini-ux-portfolyona-nasil-eklersin","NDA Projelerini Güveni Bozmadan UX Portfolyona Nasıl Eklersin?","nda-projects-ux-portfolio","How to Add NDA Projects to Your UX Portfolio Without Breaking Trust","2026-06-12",false],
+  ["2026-04-28","product-design-portfolyosunda-neler-olmali","Product Design Portfolyosunda Neler Olmalı?","what-to-include-in-a-product-design-portfolio","What to Include in a Product Design Portfolio","2026-06-13",false],
+  ["2026-04-29","portfolyo-reddini-daha-iyi-case-studylere-cevirmek","Portfolyo Reddini Daha İyi Case Study'lere Nasıl Çevirirsin?","turn-rejection-feedback-into-portfolio-improvement","How to Turn Portfolio Rejection Into Better Case Studies","2026-06-14",false],
+  ["2026-05-03","wireframe-case-studyde-nasil-sunulur","Wireframe Case Study'de Nasıl Sunulur?","how-to-show-wireframes-in-ux-case-study","How to Show Wireframes in a UX Case Study","2026-06-15",true],
+  ["2026-04-23","basit-ux-projesini-guclu-case-study-yapmak","Basit Bir UX Projesini Güçlü Bir Case Study'ye Nasıl Çevirirsin?","simple-ux-project-strong-case-study","How to Turn a Simple UX Project Into a Strong Case Study","2026-06-16",false],
+  ["2026-04-30","ux-case-study-orneklerini-kopyalamadan-okumak","UX Case Study Örneklerini Kopyalamadan Nasıl Okursun?","ux-case-study-examples-what-to-notice","How to Read UX Case Study Examples Without Copying Them","2026-06-17",false],
+  ["2026-05-08","information-architecture-portfolyoda-nasil-anlatilir","Information Architecture Portfolyoda Nasıl Anlatılır?","how-to-show-information-architecture-in-ux-portfolio","How to Show Information Architecture in a UX Portfolio","2026-06-18",true],
+  ["2026-05-05","journey-map-case-studyde-nasil-anlatilir","Journey Map Case Study'de Nasıl Anlatılır?","how-to-show-journey-map-in-ux-case-study","How to Show a Journey Map in a UX Case Study","2026-06-19",false],
+  ["2026-05-06","prototype-case-studyde-nasil-anlatilir","Prototype Case Study'de Nasıl Anlatılır?","how-to-explain-prototyping-in-ux-case-study","How to Explain Prototyping in a UX Case Study","2026-06-20",false],
+];
+
+const PUBLISHED = [
+  ["2025-06-03","ise-alim-ekibi-case-study-60-saniyede-nasil-okur","İşe Alım Ekibi Bir Case Study'yi İlk 60 Saniyede Nasıl Okur?","hiring-panel-60-second-scoring","How Hiring Panels Actually Score Case Studies in 60 Seconds","First LinkedIn post (4.3K imp, 55 saves)"],
+  ["2026-01-29","ise-alim-ekipleri-ux-case-studylerde-neye-bakar","İşe Alım Ekipleri UX Case Study'lerde Neye Bakar?","what-hiring-managers-look-for-ux-case-studies","What Hiring Managers Look for in UX Case Studies",""],
+  ["2026-04-30","proje-iyi-oldugu-halde-ux-case-study-neden-zayif-hissettirir","Proje İyi Olduğu Halde UX Case Study Neden Zayıf Hissettirir?","why-ux-case-study-feels-weak","Why Your UX Case Study Feels Weak Even If the Project Was Good",""],
+];
+
+const TODAY = "2026-05-11";  // Update each day if you want "today" highlight to track real date
+const STORAGE_KEY = "medium-backlog-v4-state";
+const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+// Auto-mark published items as checked on first load (if not already in state)
+PUBLISHED.forEach(p => {
+  const trKey = `tr:${p[1]}`, enKey = `en:${p[3]}`;
+  if (state[trKey] === undefined) state[trKey] = true;
+  if (state[enKey] === undefined) state[enKey] = true;
+});
+// Hiring-panel had LinkedIn post too
+if (state[`li:ise-alim-ekibi-case-study-60-saniyede-nasil-okur`] === undefined) {
+  state[`li:ise-alim-ekibi-case-study-60-saniyede-nasil-okur`] = true;
+}
+localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+const DAY_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function dayOfWeek(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  return DAY_NAMES[d.getDay()];
+}
+
+function render() {
+  const tbody = document.querySelector("#pairs tbody");
+  tbody.innerHTML = PAIRS.map((p, i) => {
+    const idx = i + 1;
+    const [origDate, trSlug, trTitle, enSlug, enTitle, schedDate, isLinkedIn] = p;
+    const trKey = `tr:${trSlug}`, enKey = `en:${enSlug}`, liKey = `li:${trSlug}`;
+    const trChecked = state[trKey] ? "checked" : "";
+    const enChecked = state[enKey] ? "checked" : "";
+    const liChecked = state[liKey] ? "checked" : "";
+    const rowClasses = [];
+    if (state[trKey] && state[enKey]) rowClasses.push("done");
+    if (schedDate === TODAY) rowClasses.push("today");
+    if (isLinkedIn) rowClasses.push("linkedin-sync");
+    const day = dayOfWeek(schedDate);
+    const trUrl = `https://www.portfolyomentor.com/blog/${trSlug}/`;
+    const enUrl = `https://www.designcase.app/blog/${enSlug}/`;
+    return `<tr class="${rowClasses.join(' ')}">
+      <td class="idx"><div class="idx-cell"><span>${idx}</span><button class="assets-trigger" onclick="openAssets(${i})" title="Show copy-paste assets">📋</button></div></td>
+      <td class="sched-date">${schedDate}${isLinkedIn ? '<span class="li-badge">LI</span>' : ''}${schedDate === TODAY ? '<span class="today-badge">TODAY</span>' : ''}</td>
+      <td class="day">${day}</td>
+      <td class="orig-date">${origDate}</td>
+      <td class="title col-tr"><a href="${trUrl}" target="_blank" class="title-link">${esc(trTitle)}</a><button class="copy-btn" data-url="${trUrl}" title="Copy TR URL">⧉</button><br><span class="slug">${esc(trSlug)}</span></td>
+      <td class="title col-en"><a href="${enUrl}" target="_blank" class="title-link">${esc(enTitle)}</a><button class="copy-btn" data-url="${enUrl}" title="Copy EN URL">⧉</button><br><span class="slug">${esc(enSlug)}</span></td>
+      <td class="check col-tr"><input type="checkbox" data-key="${trKey}" ${trChecked}></td>
+      <td class="check col-en"><input type="checkbox" data-key="${enKey}" ${enChecked}></td>
+      <td class="check col-li"><input type="checkbox" data-key="${liKey}" ${liChecked} ${!isLinkedIn ? '' : ''}></td>
+    </tr>`;
+  }).join("");
+
+  const ptbody = document.querySelector("#published tbody");
+  ptbody.innerHTML = PUBLISHED.map((p, i) => {
+    const [origDate, trSlug, trTitle, enSlug, enTitle, notes] = p;
+    const trUrl = `https://www.portfolyomentor.com/blog/${trSlug}/`;
+    const enUrl = `https://www.designcase.app/blog/${enSlug}/`;
+    return `<tr class="done">
+      <td class="idx">P${i+1}</td>
+      <td class="orig-date">${origDate}</td>
+      <td class="title col-tr"><a href="${trUrl}" target="_blank" class="title-link">${esc(trTitle)}</a><button class="copy-btn" data-url="${trUrl}" title="Copy TR URL">⧉</button><br><span class="slug">${esc(trSlug)}</span></td>
+      <td class="title col-en"><a href="${enUrl}" target="_blank" class="title-link">${esc(enTitle)}</a><button class="copy-btn" data-url="${enUrl}" title="Copy EN URL">⧉</button><br><span class="slug">${esc(enSlug)}</span></td>
+      <td style="font-size:11px;color:var(--muted);font-style:italic;">${esc(notes)}</td>
+    </tr>`;
+  }).join("");
+
+  document.querySelectorAll('#pairs input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener("change", e => {
+      const key = e.target.dataset.key;
+      if (e.target.checked) state[key] = true;
+      else delete state[key];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      render();
+    });
+  });
+
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener("click", e => {
+      e.stopPropagation();
+      const url = btn.dataset.url;
+      navigator.clipboard.writeText(url).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '✓';
+        btn.classList.add('copied');
+        const toast = document.getElementById('copy-toast');
+        toast.classList.add('show');
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+          toast.classList.remove('show');
+        }, 1500);
+      }).catch(err => {
+        console.error('Copy failed:', err);
+        btn.textContent = '✗';
+        setTimeout(() => { btn.textContent = '⧉'; }, 1500);
+      });
+    });
+  });
+
+  updateProgress();
+}
+
+function updateProgress() {
+  const trTotal = PAIRS.length + PUBLISHED.length;
+  const enTotal = PAIRS.length + PUBLISHED.length;
+  const liPlanned = PAIRS.filter(p => p[6]).length + 1 + 2; // +1 hiring-panel, +2 PAIRS-out (Wireframe Jun 22, IA Jun 25 — calendar-summary'de track)
+  let trDone = 0, enDone = 0, liDone = 0;
+  for (const k in state) {
+    if (state[k]) {
+      if (k.startsWith("tr:")) trDone++;
+      else if (k.startsWith("en:")) enDone++;
+      else if (k.startsWith("li:")) liDone++;
+    }
+  }
+  document.getElementById("tr-text").textContent = `${trDone} / ${trTotal}`;
+  document.getElementById("tr-fill").style.width = `${trDone/trTotal*100}%`;
+  document.getElementById("en-text").textContent = `${enDone} / ${enTotal}`;
+  document.getElementById("en-fill").style.width = `${enDone/enTotal*100}%`;
+  document.getElementById("li-text").textContent = `${liDone} / ${liPlanned}`;
+  document.getElementById("li-fill").style.width = `${liDone/liPlanned*100}%`;
+}
+
+function resetAll() {
+  if (!confirm("Reset all checkboxes?")) return;
+  for (const k in state) delete state[k];
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  render();
+}
+
+function exportState() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "medium-backlog-v4-state.json";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// Export redirects.json for blog repo (TR or EN)
+// Output format: { "1": "https://...?utm_...", "2": "...", ... }
+// PUBLISHED entries get IDs 1-3, PAIRS get 4-47
+function exportRedirectsJson(lang) {
+  if (lang !== 'tr' && lang !== 'en') return;
+  const redirects = {};
+  const domain = lang === 'tr' ? 'portfolyomentor.com' : 'designcase.app';
+
+  // PUBLISHED first (IDs 1, 2, 3)
+  PUBLISHED.forEach((pair, i) => {
+    const shortId = i + 1;
+    const [, trSlug, , enSlug] = pair;
+    const slug = lang === 'tr' ? trSlug : enSlug;
+    const canonical = `https://www.${domain}/blog/${slug}/`;
+    redirects[shortId.toString()] = linkedInUtm(canonical, shortId);
+  });
+
+  // PAIRS next (IDs 4 onwards)
+  PAIRS.forEach((pair, i) => {
+    const shortId = i + 1 + PUBLISHED.length;
+    const [, trSlug, , enSlug] = pair;
+    const slug = lang === 'tr' ? trSlug : enSlug;
+    const canonical = `https://www.${domain}/blog/${slug}/`;
+    redirects[shortId.toString()] = linkedInUtm(canonical, shortId);
+  });
+
+  const filename = `redirects-${lang}.json`;
+  const blob = new Blob([JSON.stringify(redirects, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+
+  const repoPath = lang === 'tr' ? 'portfolyomentor.com' : 'designcase.app';
+  alert(`✓ ${filename} indirildi (${Object.keys(redirects).length} entry).\n\nSonraki adım:\n${repoPath} blog repo'sunda src/data/redirects.json olarak yapıştır → commit → push → Vercel auto-deploy.`);
+}
+
+// v3 migration: v3 used same tr:/en: keys, so no migration needed for those.
+// Just check for v3 state and offer to merge.
+const v3State = JSON.parse(localStorage.getItem("medium-backlog-v3-state") || "null");
+if (v3State && Object.keys(v3State).length > 0) {
+  const banner = document.getElementById("migrate-banner");
+  banner.style.display = "flex";
+  document.getElementById("migrate-count").textContent = ` ${Object.keys(v3State).length} keys.`;
+}
+
+function migrateV3() {
+  const v3 = JSON.parse(localStorage.getItem("medium-backlog-v3-state") || "{}");
+  for (const k in v3) {
+    if (v3[k]) state[k] = true;
+  }
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  localStorage.removeItem("medium-backlog-v3-state");
+  document.getElementById("migrate-banner").style.display = "none";
+  render();
+}
+
+function discardV3() {
+  localStorage.removeItem("medium-backlog-v3-state");
+  document.getElementById("migrate-banner").style.display = "none";
+}
+
+// ====== ASSETS PANEL ======
+const UTM_BASE_TR = 'https://portfolyo.com/';
+const UTM_BASE_EN = 'https://folioverse.app/';
+
+// LinkedIn UTM convention (2026-05-21 lock'lendi)
+// utm_source=linkedin, utm_medium=organic, utm_campaign=linkedin-arc, utm_content={shortId}
+const LINKEDIN_UTM_PARAMS = 'utm_source=linkedin&utm_medium=organic&utm_campaign=linkedin-arc';
+
+// Short ID convention (2026-05-21 lock'lendi):
+// PUBLISHED[0..2] = 1, 2, 3 (önceden yayınlananlar)
+// PAIRS[0..43]    = 4, 5, 6, ... 47 (scheduled, PAIRS index + 4)
+function getShortId(pair) {
+  const pIdx = PUBLISHED.indexOf(pair);
+  if (pIdx >= 0) return pIdx + 1;
+  const idx = PAIRS.indexOf(pair);
+  if (idx >= 0) return idx + 1 + PUBLISHED.length;
+  return null;
+}
+
+function utm(base, slug, content) {
+  return `${base}?utm_source=medium&utm_medium=referral&utm_campaign=${slug}&utm_content=${content}`;
+}
+
+function linkedInUtm(canonicalUrl, shortId) {
+  const sep = canonicalUrl.includes('?') ? '&' : '?';
+  return `${canonicalUrl}${sep}${LINKEDIN_UTM_PARAMS}&utm_content=${shortId}`;
+}
+
+function defaultAssets(pair) {
+  const [origDate, trSlug, trTitle, enSlug, enTitle] = pair;
+  const trTitleClean = trTitle.replace(/[?!]$/, '');
+  const enTitleClean = enTitle.replace(/[?!]$/, '');
+  const shortId = getShortId(pair);
+  const canonicalTr = `https://www.portfolyomentor.com/blog/${trSlug}/`;
+  const canonicalEn = `https://www.designcase.app/blog/${enSlug}/`;
+  return {
+    mediumTags: `UX Design, Product Design, Case Study, Design Process, Portfolio`,
+    canonicalUrlTr: canonicalTr,
+    canonicalUrlEn: canonicalEn,
+    mediumSlugTr: trSlug,
+    mediumSlugEn: enSlug,
+    endCaptionTr: `Nasıl düşündüğünüzü daha doğru yansıtan case study'ler hazırlamaya başlayın. → portfolyo.com`,
+    endCaptionEn: `Start building case studies that more accurately reflect how you think. → folioverse.app`,
+    endParagraphTr: `UX case study'nizi nasıl hazırlayacağınızdan emin değilseniz, Portfolyo Mentor doğru sorularla düşüncenizi yapılandırmanıza yardımcı olur. Ücretsiz deneyebilirsiniz. → portfolyo.com`,
+    endParagraphEn: `If you're unsure how to structure your UX case study, Folioverse helps you organize your thinking with the right questions. Free to try. → folioverse.app`,
+    utmTr: utm(UTM_BASE_TR, trSlug, 'article-cta'),
+    utmEn: utm(UTM_BASE_EN, trSlug, 'article-cta'),
+    // LinkedIn short URL + UTM (single source of truth, 2026-05-21)
+    shortIdNumber: shortId,
+    shortUrlTr: `https://www.portfolyomentor.com/${shortId}`,
+    shortUrlEn: `https://www.designcase.app/${shortId}`,
+    linkedInUtmTr: linkedInUtm(canonicalTr, shortId),
+    linkedInUtmEn: linkedInUtm(canonicalEn, shortId),
+  };
+}
+
+function getAsset(pair, key) {
+  const [origDate, trSlug] = pair;
+  const stateKey = `asset:${key}:${trSlug}`;
+  if (state.assets && state.assets[stateKey] !== undefined) {
+    return state.assets[stateKey];
+  }
+  const defaults = defaultAssets(pair);
+  return defaults[key];
+}
+
+function saveAsset(pair, key, value) {
+  const [origDate, trSlug] = pair;
+  const stateKey = `asset:${key}:${trSlug}`;
+  if (!state.assets) state.assets = {};
+  state.assets[stateKey] = value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function resetAsset(pair, key, el) {
+  const [origDate, trSlug] = pair;
+  const stateKey = `asset:${key}:${trSlug}`;
+  if (state.assets && state.assets[stateKey] !== undefined) {
+    delete state.assets[stateKey];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+  const defaults = defaultAssets(pair);
+  el.value = defaults[key];
+}
+
+function assetBlock(label, key, value, type, pairIdx) {
+  const isInput = type === 'input';
+  const escValue = esc(value);
+  const tag = isInput ? 'input' : 'textarea';
+  const attrs = isInput ? `class="asset-input"` : `rows="3"`;
+  const inner = isInput ? `value="${escValue}"` : `>${escValue}</textarea`;
+  return `
+    <div class="asset-block">
+      <div class="asset-label-row">
+        <span>${label}</span>
+        <span>
+          <button class="asset-reset" data-pair-idx="${pairIdx}" data-key="${key}">Reset</button>
+          <button class="asset-copy">Copy</button>
+        </span>
+      </div>
+      <${tag} ${attrs} data-pair-idx="${pairIdx}" data-key="${key}" ${isInput ? inner+' />' : inner+'>'}
+    </div>
+  `;
+}
+
+function openAssets(idx) {
+  const pair = PAIRS[idx];
+  const [origDate, trSlug, trTitle, enSlug, enTitle, schedDate, isLinkedIn] = pair;
+  const day = dayOfWeek(schedDate);
+
+  document.getElementById('assets-title').textContent = `#${idx+1} · ${trTitle}`;
+  document.getElementById('assets-meta').innerHTML = `${schedDate} ${day} · ${isLinkedIn ? '<span style="color:var(--linkedin);font-weight:600;">LinkedIn sync</span>' : 'Medium only'}`;
+
+  const defaults = defaultAssets(pair);
+  document.getElementById('assets-content').innerHTML = `
+    <div class="asset-section">
+      <h4>Common (TR + EN aynı)</h4>
+      ${assetBlock('Medium tags (her chip\'e tıkla → Medium\'a tek tek yapıştır)', 'mediumTags', getAsset(pair, 'mediumTags'), 'input', idx)}
+      <div class="tag-chips-wrapper" id="tag-chips-wrapper"></div>
+    </div>
+    <div class="asset-section">
+      <h4>🔗 Short links + LinkedIn UTM (single source of truth)</h4>
+      <div style="font-size:11px;color:var(--muted);margin-bottom:10px;padding:10px 12px;background:var(--header-bg);border-radius:4px;line-height:1.5;">
+        <strong style="color:var(--text);font-size:13px;">Short ID: ${defaults.shortIdNumber}</strong><br>
+        LinkedIn'de bu makalenin tüm linkleri bu ID'yi taşır. UTM convention: <code style="background:var(--bg);padding:1px 4px;border-radius:2px;">utm_campaign=linkedin-arc&utm_content=${defaults.shortIdNumber}</code><br>
+        Workflow: LinkedIn post comment'inde <strong>Short URL</strong> paylaş → blog repo redirects.json içindeki <strong>LinkedIn UTM</strong> URL'ine yönlenir → UTM tag'leri PostHog'da yakalanır.
+      </div>
+      ${assetBlock('Short URL (TR) — LinkedIn comment\'inde paylaş', 'shortUrlTr', getAsset(pair, 'shortUrlTr'), 'input', idx)}
+      ${assetBlock('Short URL (EN) — LinkedIn EN post için', 'shortUrlEn', getAsset(pair, 'shortUrlEn'), 'input', idx)}
+      ${assetBlock('LinkedIn UTM (TR) — redirect target (blog repo redirects.json\'a girer)', 'linkedInUtmTr', getAsset(pair, 'linkedInUtmTr'), 'textarea', idx)}
+      ${assetBlock('LinkedIn UTM (EN) — redirect target', 'linkedInUtmEn', getAsset(pair, 'linkedInUtmEn'), 'textarea', idx)}
+    </div>
+    <div class="asset-section">
+      <h4><span class="lang-tag lang-tr">TR</span>portfolyo.com → Medium TR</h4>
+      ${assetBlock('Canonical URL (Medium → Import a Story → buraya yapıştır)', 'canonicalUrlTr', getAsset(pair, 'canonicalUrlTr'), 'input', idx)}
+      ${assetBlock('Medium URL slug (Customize URL → buraya yapıştır)', 'mediumSlugTr', getAsset(pair, 'mediumSlugTr'), 'input', idx)}
+      ${assetBlock('End banner caption (under image)', 'endCaptionTr', getAsset(pair, 'endCaptionTr'), 'textarea', idx)}
+      ${assetBlock('End paragraph (below caption)', 'endParagraphTr', getAsset(pair, 'endParagraphTr'), 'textarea', idx)}
+      ${assetBlock('UTM link (for "portfolyo.com" hyperlink)', 'utmTr', getAsset(pair, 'utmTr'), 'input', idx)}
+    </div>
+    <div class="asset-section">
+      <h4><span class="lang-tag lang-en">EN</span>folioverse.app → Medium EN</h4>
+      ${assetBlock('Canonical URL (Medium → Import a Story → buraya yapıştır)', 'canonicalUrlEn', getAsset(pair, 'canonicalUrlEn'), 'input', idx)}
+      ${assetBlock('Medium URL slug (Customize URL → buraya yapıştır)', 'mediumSlugEn', getAsset(pair, 'mediumSlugEn'), 'input', idx)}
+      ${assetBlock('End banner caption (under image)', 'endCaptionEn', getAsset(pair, 'endCaptionEn'), 'textarea', idx)}
+      ${assetBlock('End paragraph (below caption)', 'endParagraphEn', getAsset(pair, 'endParagraphEn'), 'textarea', idx)}
+      ${assetBlock('UTM link (for "folioverse.app" hyperlink)', 'utmEn', getAsset(pair, 'utmEn'), 'input', idx)}
+    </div>
+  `;
+
+  // Render tag chips from initial value
+  renderTagChips(getAsset(pair, 'mediumTags'));
+
+  // Re-render chips when tags input changes
+  const tagsInput = document.querySelector('#assets-content [data-key="mediumTags"]');
+  if (tagsInput) {
+    tagsInput.addEventListener('input', e => {
+      renderTagChips(e.target.value);
+    });
+  }
+
+  // Wire up copy, save-on-blur, and reset
+  document.querySelectorAll('#assets-content .asset-copy').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const block = btn.closest('.asset-block');
+      const target = block.querySelector('textarea, .asset-input');
+      navigator.clipboard.writeText(target.value).then(() => {
+        btn.textContent = '✓ Copied';
+        btn.classList.add('copied');
+        const toast = document.getElementById('copy-toast');
+        toast.textContent = 'Copied!';
+        toast.classList.add('show');
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+          toast.classList.remove('show');
+        }, 1500);
+      });
+    });
+  });
+
+  document.querySelectorAll('#assets-content textarea, #assets-content .asset-input').forEach(el => {
+    el.addEventListener('blur', e => {
+      const pairIdx = parseInt(el.dataset.pairIdx);
+      const key = el.dataset.key;
+      const pair = PAIRS[pairIdx];
+      const defaults = defaultAssets(pair);
+      if (el.value === defaults[key]) {
+        // Same as default, remove custom override if exists
+        const [, trSlug] = pair;
+        const stateKey = `asset:${key}:${trSlug}`;
+        if (state.assets && state.assets[stateKey] !== undefined) {
+          delete state.assets[stateKey];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+      } else {
+        saveAsset(pair, key, el.value);
+      }
+    });
+  });
+
+  document.querySelectorAll('#assets-content .asset-reset').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const pairIdx = parseInt(btn.dataset.pairIdx);
+      const key = btn.dataset.key;
+      const pair = PAIRS[pairIdx];
+      const block = btn.closest('.asset-block');
+      const target = block.querySelector('textarea, .asset-input');
+      resetAsset(pair, key, target);
+    });
+  });
+
+  document.getElementById('assets-overlay').classList.add('open');
+  document.getElementById('assets-panel').classList.add('open');
+  document.getElementById('assets-panel').setAttribute('aria-hidden', 'false');
+}
+
+function closeAssets() {
+  document.getElementById('assets-overlay').classList.remove('open');
+  document.getElementById('assets-panel').classList.remove('open');
+  document.getElementById('assets-panel').setAttribute('aria-hidden', 'true');
+}
+
+function renderTagChips(tagsString) {
+  const wrapper = document.getElementById('tag-chips-wrapper');
+  if (!wrapper) return;
+  const tags = (tagsString || '').split(',').map(t => t.trim()).filter(t => t);
+  if (tags.length === 0) {
+    wrapper.innerHTML = '';
+    return;
+  }
+  wrapper.innerHTML = `
+    <div class="tag-chips">
+      ${tags.map(t => `<span class="tag-chip" data-tag="${esc(t)}" title="Tıkla, panoya kopyala">${esc(t)}</span>`).join('')}
+    </div>
+    <div class="tag-chips-hint">Her chip'i tek tek tıkla — Medium tag field'ına yapıştır, Enter ile ekle, sonraki chip'e geç.</div>
+  `;
+  // Wire click handlers
+  wrapper.querySelectorAll('.tag-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const tag = chip.dataset.tag;
+      navigator.clipboard.writeText(tag).then(() => {
+        chip.classList.add('copied');
+        const toast = document.getElementById('copy-toast');
+        toast.textContent = `Copied: ${tag}`;
+        toast.classList.add('show');
+        setTimeout(() => {
+          chip.classList.remove('copied');
+          toast.classList.remove('show');
+          toast.textContent = 'Copied!';
+        }, 1200);
+      });
+    });
+  });
+}
+
+// Close on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeAssets();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Türkiye Design Team — Pilot Calendar (June-August 2026)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f7fa;
+    color: #1a202c;
+    padding: 32px 24px;
+    line-height: 1.5;
+  }
+
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1f3864 0%, #2e5496 100%);
+    color: white;
+    padding: 32px 40px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(31, 56, 100, 0.15);
+  }
+  header h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  header .subtitle {
+    font-size: 15px;
+    opacity: 0.9;
+    margin-bottom: 18px;
+  }
+  header .meta {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  header .meta span strong { opacity: 1; font-weight: 600; }
+
+  /* LEGEND */
+  .legend {
+    background: white;
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 28px;
+    align-items: center;
+  }
+  .legend h3 {
+    font-size: 13px;
+    color: #4a5568;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-right: 8px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #2d3748;
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* COLOR SYSTEM */
+  .c-manager { background: #c5d9f1; }
+  .c-synergy { background: #fde68a; border: 2px solid #f59e0b; }
+  .c-kaspi-visit { background: #fca5a5; border: 2px solid #dc2626; }
+  .c-holiday { background: #d1fae5; border: 2px solid #059669; }
+  .c-project { background: #e9d5ff; border: 2px dashed #7c3aed; }
+  .c-weekend { background: #f1f5f9; color: #94a3b8; }
+
+  /* MONTHS GRID */
+  .months {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  @media (min-width: 1024px) {
+    .months { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .month-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+
+  .month-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f3864;
+    margin-bottom: 4px;
+  }
+  .month-summary {
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .calendar {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+
+  .day-header {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    padding: 6px 0;
+    letter-spacing: 0.5px;
+  }
+  .day-header.weekend { color: #cbd5e1; }
+
+  .day {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    padding: 4px;
+    font-size: 12px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    cursor: default;
+    transition: transform 0.15s, box-shadow 0.15s;
+    min-height: 52px;
+  }
+  .day:hover:not(.empty):not(.weekend) {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    z-index: 2;
+  }
+
+  .day .num {
+    font-weight: 600;
+    font-size: 13px;
+    color: #1a202c;
+  }
+  .day .label {
+    font-size: 9px;
+    margin-top: auto;
+    line-height: 1.2;
+    color: #475569;
+    font-weight: 500;
+  }
+  .day.empty {
+    background: transparent;
+    cursor: default;
+  }
+
+  /* DAY TYPES */
+  .day.manager {
+    background: #dbeafe;
+    border: 1px solid #93c5fd;
+  }
+  .day.synergy {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+  }
+  .day.synergy .num { color: #92400e; }
+  .day.synergy .label { color: #92400e; font-weight: 600; }
+
+  .day.kaspi-visit {
+    background: #fee2e2;
+    border: 2px solid #dc2626;
+  }
+  .day.kaspi-visit .num { color: #991b1b; }
+  .day.kaspi-visit .label { color: #991b1b; font-weight: 600; }
+
+  .day.holiday {
+    background: #d1fae5;
+    border: 2px solid #059669;
+  }
+  .day.holiday .num { color: #065f46; }
+  .day.holiday .label { color: #065f46; font-weight: 600; font-size: 8.5px; }
+
+  .day.project {
+    background: #ede9fe;
+    border: 2px dashed #7c3aed;
+  }
+  .day.project .num { color: #5b21b6; }
+  .day.project .label { color: #5b21b6; font-weight: 600; }
+
+  .day.weekend {
+    background: #f8fafc;
+    color: #cbd5e1;
+    border: 1px solid #f1f5f9;
+  }
+  .day.weekend .num { color: #cbd5e1; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1a202c;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 11px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    z-index: 10;
+    font-weight: 500;
+  }
+  .tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #1a202c;
+  }
+  .day:hover .tooltip {
+    opacity: 1;
+  }
+
+  /* SUMMARY STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    text-align: center;
+  }
+  .stat-card .num {
+    font-size: 32px;
+    font-weight: 700;
+    color: #1f3864;
+    margin-bottom: 4px;
+  }
+  .stat-card .label {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.4;
+  }
+
+  /* NOTES */
+  .notes {
+    background: white;
+    padding: 24px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-top: 16px;
+  }
+  .notes h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1f3864;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .notes ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .notes li {
+    padding: 8px 0;
+    padding-left: 24px;
+    position: relative;
+    font-size: 13px;
+    color: #2d3748;
+    line-height: 1.6;
+  }
+  .notes li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: #2e5496;
+    font-weight: 700;
+  }
+  .notes li strong { color: #1f3864; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    padding-top: 24px;
+    color: #94a3b8;
+    font-size: 12px;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  /* PRINT */
+  @media print {
+    body { background: white; padding: 0; }
+    header { background: #1f3864 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .month-card, .legend, .stat-card, .notes { box-shadow: none; border: 1px solid #e2e8f0; }
+    .months { grid-template-columns: repeat(3, 1fr); }
+    .day { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>Türkiye Design Team — Pilot Period Calendar</h1>
+    <div class="subtitle">Project-Driven Hybrid Model · June – July – August 2026</div>
+    <div class="meta">
+      <span><strong>Team:</strong> 16 designers + 3 managers + 1 director (20 total)</span>
+      <span><strong>Pilot duration:</strong> 3 months</span>
+      <span><strong>Default mode:</strong> Hybrid (remote + planned office days)</span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <h3>Legend</h3>
+    <div class="legend-item"><span class="legend-dot c-manager"></span>Managers + Director in office (Tuesday-Wednesday-Thursday)</div>
+    <div class="legend-item"><span class="legend-dot c-synergy"></span>Team Synergy Days (Wednesday-Thursday, 2 days, full team in office)</div>
+    <div class="legend-item"><span class="legend-dot c-kaspi-visit"></span>Kaspi Global Visit (full team in office)</div>
+    <div class="legend-item"><span class="legend-dot c-holiday"></span>Public Holiday</div>
+    <div class="legend-item"><span class="legend-dot c-project"></span>Project-Based Gathering (sample)</div>
+  </div>
+
+  <div class="months">
+
+    <!-- JUNE 2026 -->
+    <div class="month-card">
+      <div class="month-title">June 2026</div>
+      <div class="month-summary">2 Synergy blocks (Wed-Thu) · Manager office days every week · Project-based gathering</div>
+      <div class="calendar">
+        <div class="day-header">Mon</div>
+        <div class="day-header">Tue</div>
+        <div class="day-header">Wed</div>
+        <div class="day-header">Thu</div>
+        <div class="day-header">Fri</div>
+        <div class="day-header weekend">Cmt</div>
+        <div class="day-header weekend">Paz</div>
+
+        <!-- Week 1: 1-7 June 2026 -->
+        <div class="day"><span class="num">1</span></div>
+        <div class="day manager"><span class="num">2</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">3</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">4</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day"><span class="num">5</span></div>
+        <div class="day weekend"><span class="num">6</span></div>
+        <div class="day weekend"><span class="num">7</span></div>
+
+        <!-- Week 2: 8-14 June -->
+        <div class="day"><span class="num">8</span></div>
+        <div class="day manager"><span class="num">9</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day synergy"><span class="num">10</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (1/2) — full team in office, 10:00–12:00 program</div></div>
+        <div class="day synergy"><span class="num">11</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (2/2) — full team in office</div></div>
+        <div class="day"><span class="num">12</span></div>
+        <div class="day weekend"><span class="num">13</span></div>
+        <div class="day weekend"><span class="num">14</span></div>
+
+        <!-- Week 3: 15-21 June -->
+        <div class="day"><span class="num">15</span></div>
+        <div class="day manager"><span class="num">16</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">17</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day project"><span class="num">18</span><span class="label">Project</span><div class="tooltip">Sample project-based gathering — kickoff / workshop</div></div>
+        <div class="day"><span class="num">19</span></div>
+        <div class="day weekend"><span class="num">20</span></div>
+        <div class="day weekend"><span class="num">21</span></div>
+
+        <!-- Week 4: 22-28 June -->
+        <div class="day"><span class="num">22</span></div>
+        <div class="day manager"><span class="num">23</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day synergy"><span class="num">24</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (1/2) — full team in office, 10:00–12:00 program</div></div>
+        <div class="day synergy"><span class="num">25</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (2/2) — full team in office</div></div>
+        <div class="day"><span class="num">26</span></div>
+        <div class="day weekend"><span class="num">27</span></div>
+        <div class="day weekend"><span class="num">28</span></div>
+
+        <!-- Week 5: 29-30 June -->
+        <div class="day"><span class="num">29</span></div>
+        <div class="day manager"><span class="num">30</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+      </div>
+    </div>
+
+    <!-- JULY 2026 -->
+    <div class="month-card">
+      <div class="month-title">July 2026</div>
+      <div class="month-summary">2 Synergy blocks (Wed-Thu) · Kaspi visit (20-24) · Democracy Day (15)</div>
+      <div class="calendar">
+        <div class="day-header">Mon</div>
+        <div class="day-header">Tue</div>
+        <div class="day-header">Wed</div>
+        <div class="day-header">Thu</div>
+        <div class="day-header">Fri</div>
+        <div class="day-header weekend">Cmt</div>
+        <div class="day-header weekend">Paz</div>
+
+        <!-- Week 1: 1-5 July -->
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day manager"><span class="num">1</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">2</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day"><span class="num">3</span></div>
+        <div class="day weekend"><span class="num">4</span></div>
+        <div class="day weekend"><span class="num">5</span></div>
+
+        <!-- Week 2: 6-12 July -->
+        <div class="day"><span class="num">6</span></div>
+        <div class="day manager"><span class="num">7</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day synergy"><span class="num">8</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (1/2) — full team in office, 10:00–12:00 program</div></div>
+        <div class="day synergy"><span class="num">9</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (2/2) — full team in office</div></div>
+        <div class="day"><span class="num">10</span></div>
+        <div class="day weekend"><span class="num">11</span></div>
+        <div class="day weekend"><span class="num">12</span></div>
+
+        <!-- Week 3: 13-19 July (15 July resmi tatil) -->
+        <div class="day"><span class="num">13</span></div>
+        <div class="day manager"><span class="num">14</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day holiday"><span class="num">15</span><span class="label">Holiday</span><div class="tooltip">Democracy and National Unity Day — public holiday</div></div>
+        <div class="day manager"><span class="num">16</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day"><span class="num">17</span></div>
+        <div class="day weekend"><span class="num">18</span></div>
+        <div class="day weekend"><span class="num">19</span></div>
+
+        <!-- Week 4: 20-26 July — KASPI VISIT -->
+        <div class="day kaspi-visit"><span class="num">20</span><span class="label">Kaspi</span><div class="tooltip">Kaspi Global Visit — full design team in office</div></div>
+        <div class="day kaspi-visit"><span class="num">21</span><span class="label">Kaspi</span><div class="tooltip">Kaspi Global Visit — full design team in office</div></div>
+        <div class="day kaspi-visit"><span class="num">22</span><span class="label">Kaspi</span><div class="tooltip">Kaspi Global Visit — full design team in office</div></div>
+        <div class="day kaspi-visit"><span class="num">23</span><span class="label">Kaspi</span><div class="tooltip">Kaspi Global Visit — full design team in office</div></div>
+        <div class="day kaspi-visit"><span class="num">24</span><span class="label">Kaspi</span><div class="tooltip">Kaspi Global Visit — full design team in office</div></div>
+        <div class="day weekend"><span class="num">25</span></div>
+        <div class="day weekend"><span class="num">26</span></div>
+
+        <!-- Week 5: 27-31 July -->
+        <div class="day"><span class="num">27</span></div>
+        <div class="day manager"><span class="num">28</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">29</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">30</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day"><span class="num">31</span></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+      </div>
+    </div>
+
+    <!-- AUGUST 2026 -->
+    <div class="month-card">
+      <div class="month-title">August 2026</div>
+      <div class="month-summary">2 Synergy blocks (Wed-Thu) · Manager office days every week · Victory Day falls on Sunday</div>
+      <div class="calendar">
+        <div class="day-header">Mon</div>
+        <div class="day-header">Tue</div>
+        <div class="day-header">Wed</div>
+        <div class="day-header">Thu</div>
+        <div class="day-header">Fri</div>
+        <div class="day-header weekend">Cmt</div>
+        <div class="day-header weekend">Paz</div>
+
+        <!-- Week 1: 1-2 August -->
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day weekend"><span class="num">1</span></div>
+        <div class="day weekend"><span class="num">2</span></div>
+
+        <!-- Week 2: 3-9 August -->
+        <div class="day"><span class="num">3</span></div>
+        <div class="day manager"><span class="num">4</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day synergy"><span class="num">5</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (1/2) — full team in office, 10:00–12:00 program</div></div>
+        <div class="day synergy"><span class="num">6</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (2/2) — full team in office</div></div>
+        <div class="day"><span class="num">7</span></div>
+        <div class="day weekend"><span class="num">8</span></div>
+        <div class="day weekend"><span class="num">9</span></div>
+
+        <!-- Week 3: 10-16 August -->
+        <div class="day"><span class="num">10</span></div>
+        <div class="day manager"><span class="num">11</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">12</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day project"><span class="num">13</span><span class="label">Project</span><div class="tooltip">Sample project-based gathering — design critique / workshop</div></div>
+        <div class="day"><span class="num">14</span></div>
+        <div class="day weekend"><span class="num">15</span></div>
+        <div class="day weekend"><span class="num">16</span></div>
+
+        <!-- Week 4: 17-23 August -->
+        <div class="day"><span class="num">17</span></div>
+        <div class="day manager"><span class="num">18</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day synergy"><span class="num">19</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (1/2) — full team in office, 10:00–12:00 program</div></div>
+        <div class="day synergy"><span class="num">20</span><span class="label">Synergy</span><div class="tooltip">Team Synergy Day (2/2) — full team in office</div></div>
+        <div class="day"><span class="num">21</span></div>
+        <div class="day weekend"><span class="num">22</span></div>
+        <div class="day weekend"><span class="num">23</span></div>
+
+        <!-- Week 5: 24-30 August -->
+        <div class="day"><span class="num">24</span></div>
+        <div class="day manager"><span class="num">25</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">26</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day manager"><span class="num">27</span><span class="label">Mgr</span><div class="tooltip">Managers + Director in office</div></div>
+        <div class="day"><span class="num">28</span></div>
+        <div class="day weekend"><span class="num">29</span></div>
+        <div class="day weekend"><span class="num">30</span><div class="tooltip">August 30 Victory Day (Sunday) — already weekend</div></div>
+
+        <!-- 31 August -->
+        <div class="day"><span class="num">31</span></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+        <div class="day empty"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="notes">
+    <h3>Notes and Explanations</h3>
+    <ul>
+      <li><strong>Hybrid working structure</strong> — the design team conducts its daily work remotely and comes together on planned office days (yellow, purple, blue, red). All unmarked days are remote working days.</li>
+      <li><strong>Managers + Director office days</strong> every week, Tuesday-Wednesday-Thursday (blue). Approximately 39 days across the 3-month period — providing permanent leadership visibility.</li>
+      <li><strong>Team Synergy Days</strong> every two weeks, Wednesday-Thursday (2-day block, yellow). Structured program Wednesday 10:00-12:00: UX team project updates, team meetings, presentations, cultural activities, or feedback sessions. Agenda is predefined with a clear owner.</li>
+      <li><strong>Kaspi Global Visit (July 20-24)</strong> is entirely an illustrative scenario. The actual visit dates will be reflected in the calendar once communicated by Kaspi.</li>
+      <li><strong>Project-based gatherings (purple, dashed)</strong> are shown as samples. Actual dates are planned by each team and manager at the start of each quarter, then shared through the transparent calendar.</li>
+      <li><strong>Public holidays:</strong> July 15 (Democracy and National Unity Day, Wednesday) is not planned as an office day. August 30 (Victory Day) already falls on a Sunday.</li>
+      <li><strong>Total office presence:</strong> Days the full team is in the office across the 3 months — 5 Team Synergy blocks (2 days each = 10 days) + Kaspi visit week (5 days) — averaging approximately 5 shared office days per month. This is not a scenario where the team "disappears," but a planned and visible presence.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Türkiye Design Team · Project-Driven Hybrid Model Pilot Calendar · June-August 2026
+  </footer>
+
+</div>
+</body>
+</html>
